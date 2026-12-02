@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.log
+hermes_task*.log
+TASK.md
+task*.md
+.pytest_cache/

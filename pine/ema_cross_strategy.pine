@@ -1,0 +1,39 @@
+//@version=5
+// EMA cross (9/21) strategy that fires webhooks into the pine-to-bybit-bot server.
+//
+// TradingView alert setup:
+//   1. Create an alert on a chart that runs this strategy (Condition: All (chart)).
+//   2. In the alert, enable Webhook URL and set it to: https://YOUR-SERVER/webhook
+//   3. Set the Message field to exactly: {{strategy.order.alert_message}}
+//   4. Leave "New Order Notification" off - only entry signals are sent.
+//
+// Every entry carries a JSON alert_message matching the webhook contract:
+//   {"passphrase":"...","symbol":"BTCUSDT","action":"buy","order_usdt":100,"stop_loss_pct":2,"id":"buy-<time>"}
+strategy("EMA Cross 9/21 -> Bybit webhook", overlay=true, initial_capital=10000,
+     default_qty_type=strategy.fixed, default_qty_value=1)
+
+// -- inputs -----------------------------------------------------------------
+fastLen    = input.int(9,   "Fast EMA length", minval=1)
+slowLen    = input.int(21,  "Slow EMA length", minval=2)
+passphrase = input.string("change-me", "Passphrase")
+orderUsdt  = input.float(100, "Order size (USDT)", minval=1)
+stopPct    = input.float(2,   "Stop loss % (0 = none)", minval=0, maxval=99)
+
+// -- indicators --------------------------------------------------------------
+fastEma = ta.ema(close, fastLen)
+slowEma = ta.ema(close, slowLen)
+
+plot(fastEma, "Fast EMA", color=color.orange)
+plot(slowEma, "Slow EMA", color=color.blue)
+
+// -- alert message (JSON, built with str.tostring) ----------------------------
+sym     = syminfo.ticker
+buyMsg  = '{"passphrase":"' + passphrase + '","symbol":"' + sym + '","action":"buy",'  + '"order_usdt":' + str.tostring(orderUsdt) + ',"stop_loss_pct":' + str.tostring(stopPct) + ',"id":"buy-'  + str.tostring(time) + '"}'
+sellMsg = '{"passphrase":"' + passphrase + '","symbol":"' + sym + '","action":"sell",' + '"order_usdt":' + str.tostring(orderUsdt) + ',"stop_loss_pct":' + str.tostring(stopPct) + ',"id":"sell-' + str.tostring(time) + '"}'
+
+// -- entries -----------------------------------------------------------------
+if ta.crossover(fastEma, slowEma)
+    strategy.entry("Long", strategy.long, alert_message=buyMsg)
+
+if ta.crossunder(fastEma, slowEma)
+    strategy.entry("Short", strategy.short, alert_message=sellMsg)

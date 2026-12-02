@@ -1,0 +1,17 @@
+[Unit]
+Description=pine-to-bybit-bot (TradingView webhook -> Bybit V5)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pinebot
+WorkingDirectory=/opt/pine-to-bybit-bot
+EnvironmentFile=/opt/pine-to-bybit-bot/.env
+ExecStart=/opt/pine-to-bybit-bot/.venv/bin/uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
