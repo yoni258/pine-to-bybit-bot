@@ -41,6 +41,7 @@ Telegram notifications built in.
 - Optional Telegram notifications for every result; notifier errors never
   break trading.
 - Test suite: `python -m pytest -q`.
+- Verified end to end in paper mode against live Bybit prices (open, duplicate rejected, flip, close).
 
 ## Quick start
 
